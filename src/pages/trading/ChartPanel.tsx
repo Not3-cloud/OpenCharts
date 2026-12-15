@@ -39,6 +39,7 @@ import { SessionBreaks } from "../../lib/chart-plugins/session-breaks/session-br
 import { SessionHighlighting } from "../../lib/chart-plugins/session-highlighting/session-highlighting.ts";
 import { TooltipPrimitive } from "../../lib/chart-plugins/tooltip/tooltip.ts";
 import type { IndicatorType } from "../../lib/indicators.ts";
+import { formatZonedCrosshair, zonedTickMarkFormatter } from "../../lib/timezone.ts";
 import { cn } from "../../lib/utils.ts";
 import { api } from "../../services/api.ts";
 import { queryKeys } from "../../services/queries.ts";
@@ -1503,7 +1504,17 @@ export function ChartPanel({
         ticksVisible: true,
         minimumWidth: 80,
       },
+      // Show every chart time in the app's display zone (Philippine Time)
+      // instead of the library's default UTC. Read the timeframe from the ref
+      // at call time, since the chart outlives timeframe changes.
+      localization: {
+        timeFormatter: (time: Time) => {
+          const tf = timeframeRef.current;
+          return formatZonedCrosshair(time, tf !== "1d" && tf !== "1w", tf === "1m");
+        },
+      },
       timeScale: {
+        tickMarkFormatter: zonedTickMarkFormatter,
         borderColor: colors.grid,
         timeVisible: true,
         secondsVisible: timeframeRef.current === "1m",

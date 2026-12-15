@@ -1,4 +1,7 @@
 import { Time, isUTCTimestamp, isBusinessDay } from "lightweight-charts";
+import { formatZonedTime, zonedParts } from "../../timezone.ts";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function convertTime(t: Time): number {
   if (isUTCTimestamp(t)) return t * 1000;
@@ -17,18 +20,9 @@ export function displayTime(time: Time): string {
 
 export function formattedDateAndTime(timestamp: number | undefined): [string, string] {
   if (!timestamp) return ["", ""];
-  const dateObj = new Date(timestamp);
-
-  // Format date string
-  const year = dateObj.getFullYear();
-  const month = dateObj.toLocaleString("default", { month: "short" });
-  const date = dateObj.getDate().toString().padStart(2, "0");
-  const formattedDate = `${date} ${month} ${year}`;
-
-  // Format time string
-  const hours = dateObj.getHours().toString().padStart(2, "0");
-  const minutes = dateObj.getMinutes().toString().padStart(2, "0");
-  const formattedTime = `${hours}:${minutes}`;
-
-  return [formattedDate, formattedTime];
+  // Shown in the app's display zone (Philippine Time), like the time axis.
+  const p = zonedParts(timestamp);
+  const month = MONTHS[p.month - 1];
+  const formattedDate = `${String(p.day).padStart(2, "0")} ${month} ${p.year}`;
+  return [formattedDate, formatZonedTime(timestamp)];
 }

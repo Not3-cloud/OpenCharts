@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { GripVertical, Newspaper, Settings2, X } from "lucide-react";
 import { useDragOffset } from "../../hooks/useDragOffset.ts";
+import { DISPLAY_TIME_ZONE } from "../../lib/timezone.ts";
 import { cn } from "../../lib/utils.ts";
 import type { NewsOverlayConfig } from "./constants.ts";
 import type { NewsPopupState } from "./useNewsOverlay.ts";
@@ -96,14 +97,16 @@ export function NewsOverlay({
               </div>
               <p className="text-[11px] text-muted-foreground mb-3">
                 {new Date(newsPopup.event.time).toLocaleDateString("en-US", {
+                  timeZone: DISPLAY_TIME_ZONE,
                   day: "numeric",
                   month: "short",
                   year: "2-digit",
                 })}{" "}
                 {new Date(newsPopup.event.time).toLocaleTimeString("en-US", {
+                  timeZone: DISPLAY_TIME_ZONE,
+                  hourCycle: "h23",
                   hour: "2-digit",
                   minute: "2-digit",
-                  hour12: false,
                 })}
               </p>
               <div className="space-y-1.5">

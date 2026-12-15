@@ -1,14 +1,11 @@
 import { useRef, useCallback } from "react";
+import { formatZonedTime } from "../../lib/timezone.ts";
 import { useTradingStore } from "../../services/store.tsx";
 import { useReplaySession } from "../../services/queries.ts";
 import { api } from "../../services/api.ts";
 
 function formatTime(epochMs: number): string {
-  return new Date(epochMs).toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  return formatZonedTime(epochMs);
 }
 
 export function ReplayScrubber({ accountId }: { accountId: string }) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Play, Pause, Square } from "lucide-react";
-import { cn, toLocalDateString } from "../../lib/utils.ts";
+import { formatZonedTime, zonedDateString } from "../../lib/timezone.ts";
+import { cn } from "../../lib/utils.ts";
 import { useTradingStore } from "../../services/store.tsx";
 import { api } from "../../services/api.ts";
 import { safeSession } from "../../lib/safe-storage.ts";
@@ -9,12 +10,7 @@ const SPEED_OPTIONS = [0.5, 1, 2, 5, 10] as const;
 type Speed = (typeof SPEED_OPTIONS)[number];
 
 function formatReplayTime(epochMs: number): string {
-  return new Date(epochMs).toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
+  return formatZonedTime(epochMs, true);
 }
 
 export function ReplayHUD({ accountId }: { accountId: string }) {
@@ -23,7 +19,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
 
   const storageKey = `replay_session_date_${accountId}`;
   const [sessionDate, setSessionDate] = useState<string>(
-    () => safeSession.getItem(storageKey) ?? toLocalDateString(),
+    () => safeSession.getItem(storageKey) ?? zonedDateString(),
   );
 
   const handleDateChange = (date: string) => {
@@ -64,7 +60,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
           type="date"
           value={sessionDate}
           onChange={(e) => handleDateChange(e.target.value)}
-          max={toLocalDateString()}
+          max={zonedDateString()}
           className="text-[11px] bg-transparent border border-border rounded px-1 py-0 text-foreground w-[7.5rem] tabular-nums"
         />
       ) : (

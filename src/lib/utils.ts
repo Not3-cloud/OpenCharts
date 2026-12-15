@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { DISPLAY_TIME_ZONE } from "./timezone.ts";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -23,6 +24,7 @@ export function formatNumber(value: number, decimals = 2): string {
 
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: DISPLAY_TIME_ZONE,
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -32,6 +34,7 @@ export function formatDate(date: string | Date): string {
 
 export function formatDateFull(date: string | Date): string {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "short",
     day: "numeric",

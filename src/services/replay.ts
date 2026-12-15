@@ -1,6 +1,7 @@
 import { getAdapter } from "../adapter/registry.ts";
 import { uid } from "../lib/uid.ts";
 import { publish } from "./demo/bus.ts";
+import { zonedStartOfDay } from "../lib/timezone.ts";
 
 /**
  * Session replay.
@@ -64,7 +65,8 @@ function emit(action: string, opts: { speed?: number; cursorTimestamp?: number }
 }
 
 function dayBounds(sessionDate: string): { startMs: number; endMs: number } {
-  const startMs = new Date(`${sessionDate}T00:00:00`).getTime();
+  // The picked date is a calendar day in the display zone (Philippine Time).
+  const startMs = zonedStartOfDay(sessionDate);
   return { startMs, endMs: startMs + 24 * 60 * 60 * 1000 };
 }
 

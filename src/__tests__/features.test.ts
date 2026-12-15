@@ -4,7 +4,7 @@ import { subscribeChannel, __resetBus } from "@/services/demo/bus";
 import * as replay from "@/services/replay";
 import * as engine from "@/services/demo/engine";
 import { safeStorage } from "@/lib/safe-storage";
-import { toLocalDateString } from "@/lib/utils";
+import { zonedDateString, zonedStartOfDay } from "@/lib/timezone";
 
 const ACCOUNT = "demo-account";
 
@@ -95,7 +95,7 @@ describe("trade journal persistence", () => {
 });
 
 describe("session replay", () => {
-  const today = toLocalDateString();
+  const today = zonedDateString();
 
   it("builds a session from the bundled 1m history", async () => {
     const session = await replay.getSession(today);
@@ -106,7 +106,7 @@ describe("session replay", () => {
 
   it("returns bars in chronological order inside the requested day", async () => {
     const session = await replay.getSession(today);
-    const start = new Date(`${today}T00:00:00`).getTime();
+    const start = zonedStartOfDay(today); // replay days are Philippine calendar days
     const end = start + 24 * 60 * 60 * 1000;
     for (const bar of session.tickBuffer) {
       expect(bar.t).toBeGreaterThanOrEqual(start);
